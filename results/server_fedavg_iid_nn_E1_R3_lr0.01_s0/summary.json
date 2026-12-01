@@ -1,0 +1,10 @@
+{
+  "best_round": 3,
+  "best_val_f1": 0.3752991862134992,
+  "test_f1": 0.5438848920863308,
+  "test_auc": 0.9190524682001093,
+  "rounds_run": 3,
+  "total_bytes_sent": 14878356,
+  "total_bytes_received": 14875852,
+  "rounds_with_missing_hospitals": []
+}

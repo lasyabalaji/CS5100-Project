@@ -1,0 +1,16 @@
+[15:12:50] WARNING: USING TEMPORARY F1/AUC from fed/common.py (models/metrics.py not found)
+[15:12:50] run fedavg_iid_nn_E1_R3_lr0.01_s0: algo=fedavg mu=0.0 mode=iid model=nn E=1 rounds=3 lr=0.01 batch=64 seed=0 timeout=600s normalize=channel
+[15:12:52] waiting for 4 hospitals on 127.0.0.1:5000 (up to 300s)
+[15:12:57] hospital 0 connected from 127.0.0.1:53871 (22499 images)
+[15:12:57] hospital 3 connected from 127.0.0.1:53872 (22499 images)
+[15:12:57] hospital 1 connected from 127.0.0.1:53873 (22499 images)
+[15:12:57] hospital 2 connected from 127.0.0.1:53874 (22499 images)
+[15:12:57] hospital sizes: {0: 22499, 1: 22499, 2: 22499, 3: 22499}
+[15:12:58] channel mean [0.7404999732971191, 0.5329999923706055, 0.7057999968528748] std [0.12370000034570694, 0.17679999768733978, 0.12439999729394913] (from hospitals [0, 1, 2, 3]' pixel sums only)
+[15:12:58] model has 309505 weights (1238020 bytes per copy)
+[15:13:02] round   1  local loss 0.3531  val F1 0.2468  val AUC 0.8331  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (4.3s)  <- best so far
+[15:13:06] round   2  local loss 0.2923  val F1 0.2914  val AUC 0.8721  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (3.9s)  <- best so far
+[15:13:10] round   3  local loss 0.2704  val F1 0.3753  val AUC 0.8868  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (3.9s)  <- best so far
+[15:13:10] best round 3 (val F1 0.3753)
+[15:13:10] TEST  F1 0.5439  AUC 0.9191
+[15:13:10] saved results to results\server_fedavg_iid_nn_E1_R3_lr0.01_s0/

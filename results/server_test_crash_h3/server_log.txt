@@ -1,0 +1,18 @@
+[15:15:23] WARNING: USING TEMPORARY F1/AUC from fed/common.py (models/metrics.py not found)
+[15:15:23] run test_crash_h3: algo=fedavg mu=0.0 mode=iid model=nn E=1 rounds=3 lr=0.01 batch=64 seed=0 timeout=600s normalize=channel
+[15:15:32] waiting for 4 hospitals on 127.0.0.1:5000 (up to 300s)
+[15:15:34] hospital 2 connected from 127.0.0.1:54081 (22499 images)
+[15:15:35] hospital 0 connected from 127.0.0.1:54082 (22499 images)
+[15:15:35] hospital 1 connected from 127.0.0.1:54083 (22499 images)
+[15:15:36] hospital 3 connected from 127.0.0.1:54085 (22499 images)
+[15:15:36] hospital sizes: {0: 22499, 1: 22499, 2: 22499, 3: 22499}
+[15:15:36] channel mean [0.7404999732971191, 0.5329999923706055, 0.7057999968528748] std [0.12370000034570694, 0.17679999768733978, 0.12439999729394913] (from hospitals [0, 1, 2, 3]' pixel sums only)
+[15:15:36] model has 309505 weights (1238020 bytes per copy)
+[15:15:40] round   1  local loss 0.3531  val F1 0.2468  val AUC 0.8331  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (3.7s)  <- best so far
+[15:15:43] round   2  local loss 0.2912  val F1 0.3100  val AUC 0.8719  replied [0, 1, 2]  sent 4.96 MB  received 3.72 MB  (3.3s)  <- best so far
+[15:15:43] round   2  MISSING hospital 3: disconnected (ConnectionAbortedError)
+[15:15:46] round   3  local loss 0.2681  val F1 0.3933  val AUC 0.8859  replied [0, 1, 2]  sent 3.72 MB  received 3.72 MB  (3.1s)  <- best so far
+[15:15:46] round   3  MISSING hospital 3: not connected: disconnected (ConnectionAbortedError) in round 2
+[15:15:47] best round 3 (val F1 0.3933)
+[15:15:47] TEST  F1 0.5603  AUC 0.9196
+[15:15:47] saved results to results\server_test_crash_h3/
