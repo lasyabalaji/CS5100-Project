@@ -114,7 +114,7 @@ Server output in `results/server_<run_name>/`:
 | `config.json` | every setting, hospital sizes, the colour mean/std used |
 | `best_weights.npz` | the best round's global weights |
 
-## 6. Example docker-compose sketch (for reference only, Nour owns the real one)
+## 6. Example docker-compose sketch (for reference only, not the final setup)
 
 ```yaml
 services:

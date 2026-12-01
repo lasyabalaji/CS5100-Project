@@ -13,7 +13,7 @@ import os
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# Metrics: Nour's models/metrics.py if it exists, else temporary copies.
+# Metrics: models/metrics.py if it exists, else temporary copies.
 # ---------------------------------------------------------------------------
 try:
     from models.metrics import auc, f1  # expected: f1(y_true, y_pred), auc(y_true, scores)
@@ -23,7 +23,7 @@ except ImportError:
     METRICS_SOURCE = "TEMPORARY (fed/common.py)"
     USING_TEMPORARY_METRICS = True
 
-    # ===== TEMPORARY: delete once Nour's models/metrics.py is pushed =====
+    # ===== TEMPORARY: delete once models/metrics.py is pushed =====
     def f1(y_true, y_pred):
         """TEMPORARY. F1 for the tumor class (1). y_pred are 0/1 labels."""
         y_true = np.asarray(y_true).astype(int)
@@ -95,7 +95,7 @@ def local_train(model, X, y, epochs, lr, batch_size, seed, algo="fedavg", mu=0.0
                 global_weights=None):
     """One hospital's local training. Returns the list of per-epoch losses.
 
-    fedavg:  the model's own train() (Abdullah's code, unchanged).
+    fedavg:  the model's own train() (models/, unchanged).
     fedprox: fed/fedprox.py, the same loop plus the extra pull toward the global weights.
     """
     if algo == "fedavg":

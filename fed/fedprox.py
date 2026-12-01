@@ -16,14 +16,14 @@ The gradient of the extra term is mu * (w - w_global), so every gradient step be
 
 mu = 0 is exactly FedAvg. Bigger mu = hospitals stay closer to the global model.
 
-Why this file exists: the models' train() methods (models/, Abdullah's code) do not accept
-an extra gradient term, and we don't change teammates' files. So this file repeats each
+Why this file exists: the models' train() methods (models/) do not accept
+an extra gradient term, and this file leaves models/ unchanged. So this file repeats each
 model's mini-batch loop exactly (same shuffle, same batches, same update order) and adds
 the FedProx term. It uses the models' own gradient code:
     NeuralNetwork:       model._forward, model._backward, model.loss
     LogisticRegression:  model.gradients, model.loss
 fed/test_fedprox.py checks that with mu = 0 this gives bit-for-bit the same weights as
-the model's own train(); if Abdullah's train() ever changes, that test will fail.
+the model's own train(); if a model's train() ever changes, that test will fail.
 """
 import numpy as np
 

@@ -1,4 +1,4 @@
-# System notes: federated server, hospitals, FedProx (Sree)
+# System notes: federated server, hospitals, FedProx
 
 ## 1. Architecture
 
@@ -155,7 +155,7 @@ between runs should not be read as real.
   Bigger mu = stays closer to the global model. **mu = 0 is exactly FedAvg.**
 - Nothing else changes: same messages, same FedAvg on the server. Only the hospital's
   training step differs. The server tells the hospitals `algo` and `mu`.
-- **How it was implemented without changing Abdullah's model files:** the models' `train()`
+- **How it was implemented without changing the model files in models/:** the models' `train()`
   can't take an extra gradient term, so `fed/fedprox.py` repeats each model's training loop
   exactly (same shuffling, same batches) using the models' own gradient functions, and adds
   `mu * (w - w_global)` to each gradient. A test checks that with mu = 0 this gives the
