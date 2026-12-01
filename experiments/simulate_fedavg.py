@@ -1,15 +1,20 @@
 """
-Federated training with FedAvg, simulated on one machine (no networking).
+Federated training with FedAvg or FedProx, simulated on one machine (no networking).
 
 Each round:
   1. the server sends the current global weights to all 4 hospitals
   2. each hospital trains E local epochs on its own data only
+     (FedProx: with an extra pull toward the global weights, see fed/fedprox.py)
   3. each hospital sends back its new weights and its number of images
   4. the server combines them with FedAvg (bigger hospitals count more)
   5. the server checks validation F1 of the new global model; the best round is kept
 At the end, the best round's weights are evaluated once on the test set (F1 and AUC).
 
-Run:  python -m experiments.simulate_fedavg --mode iid --model lr --E 1 --rounds 3
+The real networked version (fed/server.py + fed/client.py) uses the same helpers from
+fed/common.py, so with the same settings and seed both should give the same numbers.
+
+Run:  python -m experiments.simulate_fedavg --mode iid --model nn --E 1 --rounds 3
+      python -m experiments.simulate_fedavg --mode label_skew --model nn --E 5 --rounds 10 --algo fedprox --mu 0.01
 """
 import argparse
 import csv
@@ -20,151 +25,50 @@ import time
 import numpy as np
 
 from fed.aggregators import fedavg
+from fed.common import (METRICS_SOURCE, channel_summary, combine_channel_summaries, evaluate,
+                        hospital_file, hospital_seed, load_npz, local_train, make_model,
+                        metrics_warning, standardize_)
 
 HOSPITAL_DIR = "data/hospitals"
 N_HOSPITALS = 4
 
-# ---------------------------------------------------------------------------
-# Metrics: use Abdullah's models/metrics.py if it exists, else the temporary ones.
-# ---------------------------------------------------------------------------
-try:
-    from models.metrics import auc, f1  # expected: f1(y_true, y_pred), auc(y_true, scores)
-    METRICS_SOURCE = "models.metrics"
-except ImportError:
-    METRICS_SOURCE = "TEMPORARY (simulate_fedavg.py)"
 
-    # ===== TEMPORARY: replace with models/metrics.py when Abdullah adds it =====
-    def f1(y_true, y_pred):
-        """TEMPORARY. F1 for the tumor class (1). y_pred are 0/1 labels."""
-        y_true = np.asarray(y_true).astype(int)
-        y_pred = np.asarray(y_pred).astype(int)
-        tp = np.sum((y_pred == 1) & (y_true == 1))
-        fp = np.sum((y_pred == 1) & (y_true == 0))
-        fn = np.sum((y_pred == 0) & (y_true == 1))
-        if tp == 0:
-            return 0.0
-        precision = tp / (tp + fp)
-        recall = tp / (tp + fn)
-        return float(2 * precision * recall / (precision + recall))
-
-    def auc(y_true, scores):
-        """TEMPORARY. ROC AUC = chance a random tumor image scores higher than a
-        random non-tumor image (Mann-Whitney U), with ties counted as half."""
-        y_true = np.asarray(y_true).astype(int)
-        scores = np.asarray(scores, dtype=np.float64)
-        n_pos = int(y_true.sum())
-        n_neg = len(y_true) - n_pos
-        if n_pos == 0 or n_neg == 0:
-            return float("nan")
-        # average rank for tied scores
-        _, inverse, counts = np.unique(scores, return_inverse=True, return_counts=True)
-        ends = np.cumsum(counts)                 # rank of the last item in each tie group
-        avg_rank = ends - (counts - 1) / 2.0     # 1-based average rank per group
-        ranks = avg_rank[inverse]
-        u = ranks[y_true == 1].sum() - n_pos * (n_pos + 1) / 2.0
-        return float(u / (n_pos * n_neg))
-    # ===== end TEMPORARY =======================================================
+def load_hospitals(mode, data_dir=HOSPITAL_DIR, n_hospitals=N_HOSPITALS):
+    return [load_npz(hospital_file(data_dir, mode, i)) for i in range(n_hospitals)]
 
 
-# ---------------------------------------------------------------------------
-# Models
-# ---------------------------------------------------------------------------
-def make_model(name, n_features, seed=0):
-    """lr: TEMPORARY stand-in in fed/temp_model.py (swap for the real logistic
-           regression once it is pushed to models/).
-    nn: Abdullah's two-hidden-layer network (models/neural_net.py). seed sets its
-        random starting weights, so the server and hospitals all start the same."""
-    if name == "lr":
-        from fed.temp_model import TempLogisticRegression
-        return TempLogisticRegression(n_features)
-    if name == "nn":
-        from models.neural_net import NeuralNetwork
-        return NeuralNetwork(n_features, seed=seed)
-    raise ValueError(f"unknown model: {name}")
+def federated_training(hospitals, X_val, y_val, model_name, E, rounds, lr, batch_size, seed,
+                       algo="fedavg", mu=0.0, log=print):
+    """The federated loop on already-prepared (standardized) data.
 
-
-def local_train(model, X, y, epochs, lr, batch_size, seed):
-    """One hospital trains on its own data. Kept in one place so it is easy to
-    match Abdullah's real train() signature later."""
-    return model.train(X, y, epochs=epochs, lr=lr, batch_size=batch_size, seed=seed)
-
-
-# ---------------------------------------------------------------------------
-# Data
-# ---------------------------------------------------------------------------
-def load_npz(path):
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"{path} not found. Run: python -m data.partition --mode <mode> --n 4")
-    d = np.load(path)
-    return d["X"], d["y"]
-
-
-def load_hospitals(mode):
-    return [load_npz(os.path.join(HOSPITAL_DIR, mode, f"hospital_{i}.npz")) for i in range(N_HOSPITALS)]
-
-
-# Per-channel (R, G, B) mean and std of the PathMNIST training pixels, from
-# results/data_summary.md. Raw pixels are all positive (mean about 0.66), which
-# makes gradient descent very slow: without this, both models predict
-# "not tumor" for every image (F1 = 0). These are 6 fixed numbers that every
-# hospital applies the same way, so no hospital's data is shared.
-CHANNEL_MEAN = np.array([0.741, 0.533, 0.706], dtype=np.float32)
-CHANNEL_STD = np.array([0.124, 0.177, 0.124], dtype=np.float32)
-
-
-def standardize(X):
-    """(x - channel mean) / channel std. Features are flattened from (28, 28, 3),
-    so the colour channel of feature i is i % 3."""
-    reps = X.shape[1] // 3
-    return ((X - np.tile(CHANNEL_MEAN, reps)) / np.tile(CHANNEL_STD, reps)).astype(np.float32)
-
-
-def evaluate(model, X, y):
-    probs = model.predict(X)
-    preds = (probs >= 0.5).astype(int)   # tumor if probability >= 0.5
-    return f1(y, preds), auc(y, probs)
-
-
-# ---------------------------------------------------------------------------
-# Federated training
-# ---------------------------------------------------------------------------
-def run(args):
-    hospitals = load_hospitals(args.mode)
-    X_val, y_val = load_npz(os.path.join(HOSPITAL_DIR, "val.npz"))
-    X_test, y_test = load_npz(os.path.join(HOSPITAL_DIR, "test.npz"))
-    if args.normalize == "channel":
-        hospitals = [(standardize(X), y) for X, y in hospitals]
-        X_val, X_test = standardize(X_val), standardize(X_test)
+    hospitals: list of (X, y), one per hospital, in hospital-id order.
+    Returns (history, best) where best = {"round", "val_f1", "weights"}.
+    """
     sizes = [len(y) for _, y in hospitals]
     n_features = hospitals[0][0].shape[1]
 
-    print(f"mode={args.mode} model={args.model} E={args.E} rounds={args.rounds} "
-          f"lr={args.lr} batch={args.batch_size} seed={args.seed} normalize={args.normalize}")
-    print(f"hospital sizes: {sizes}   metrics: {METRICS_SOURCE}")
-
-    np.random.seed(args.seed)
-    global_model = make_model(args.model, n_features, args.seed)   # the server's model
-    local_model = make_model(args.model, n_features, args.seed)    # reused by each hospital in turn
+    np.random.seed(seed)
+    global_model = make_model(model_name, n_features, seed)   # the server's model
+    local_model = make_model(model_name, n_features, seed)    # reused by each hospital in turn
 
     history = []
     best = {"round": 0, "val_f1": -1.0, "weights": global_model.get_weights()}
 
-    for r in range(1, args.rounds + 1):
+    for r in range(1, rounds + 1):
         t0 = time.time()
         global_weights = global_model.get_weights()
         new_weights, local_losses = [], []
 
         for k, (X_k, y_k) in enumerate(hospitals):
-            local_model.set_weights(global_weights)                   # 1. server -> hospital
-            seed_k = args.seed * 100_000 + r * 100 + k                # different shuffle per round/hospital
-            losses = local_train(local_model, X_k, y_k, args.E,       # 2. local training
-                                 args.lr, args.batch_size, seed_k)
-            new_weights.append(local_model.get_weights())             # 3. hospital -> server
+            local_model.set_weights(global_weights)                       # 1. server -> hospital
+            losses = local_train(local_model, X_k, y_k, E, lr, batch_size,  # 2. local training
+                                 hospital_seed(seed, r, k), algo, mu, global_weights)
+            new_weights.append(local_model.get_weights())                 # 3. hospital -> server
             local_losses.append(float(losses[-1]) if losses else float("nan"))
 
-        global_model.set_weights(fedavg(new_weights, sizes))          # 4. FedAvg
+        global_model.set_weights(fedavg(new_weights, sizes))              # 4. FedAvg
 
-        val_f1, val_auc = evaluate(global_model, X_val, y_val)        # 5. validation
+        val_f1, val_auc = evaluate(global_model, X_val, y_val)            # 5. validation
         secs = time.time() - t0
         history.append({"round": r, "val_f1": val_f1, "val_auc": val_auc,
                         "mean_local_loss": float(np.mean(local_losses)), "seconds": secs})
@@ -172,26 +76,63 @@ def run(args):
         if val_f1 > best["val_f1"]:
             best = {"round": r, "val_f1": val_f1, "weights": global_model.get_weights()}
             mark = "  <- best so far"
-        print(f"round {r:3d}  local loss {np.mean(local_losses):.4f}  "
-              f"val F1 {val_f1:.4f}  val AUC {val_auc:.4f}  ({secs:.1f}s){mark}")
+        log(f"round {r:3d}  local loss {np.mean(local_losses):.4f}  "
+            f"val F1 {val_f1:.4f}  val AUC {val_auc:.4f}  ({secs:.1f}s){mark}")
+    return history, best
+
+
+def run(args):
+    print(metrics_warning())
+    hospitals = load_hospitals(args.mode)
+    X_val, y_val = load_npz(os.path.join(HOSPITAL_DIR, "val.npz"))
+    X_test, y_test = load_npz(os.path.join(HOSPITAL_DIR, "test.npz"))
+
+    mean = std = None
+    if args.normalize == "channel":
+        # same as the real system: hospitals share only per-channel sums, never pixels
+        mean, std = combine_channel_summaries([channel_summary(X) for X, _ in hospitals])
+        for X, _ in hospitals:
+            standardize_(X, mean, std)
+        standardize_(X_val, mean, std)
+        standardize_(X_test, mean, std)
+    sizes = [len(y) for _, y in hospitals]
+
+    print(f"algo={args.algo} mu={args.mu} mode={args.mode} model={args.model} E={args.E} "
+          f"rounds={args.rounds} lr={args.lr} batch={args.batch_size} seed={args.seed} "
+          f"normalize={args.normalize}")
+    print(f"hospital sizes: {sizes}")
+    if mean is not None:
+        print(f"channel mean {np.round(mean, 4).tolist()}  std {np.round(std, 4).tolist()}")
+
+    history, best = federated_training(hospitals, X_val, y_val, args.model, args.E, args.rounds,
+                                       args.lr, args.batch_size, args.seed, args.algo, args.mu)
 
     # final test evaluation, once, with the best round's weights
-    global_model.set_weights(best["weights"])
-    test_f1, test_auc = evaluate(global_model, X_test, y_test)
+    model = make_model(args.model, X_test.shape[1], args.seed)
+    model.set_weights(best["weights"])
+    test_f1, test_auc = evaluate(model, X_test, y_test)
     print(f"\nbest round {best['round']} (val F1 {best['val_f1']:.4f})")
     print(f"TEST  F1 {test_f1:.4f}  AUC {test_auc:.4f}")
 
-    save_results(args, sizes, history, best, test_f1, test_auc)
+    extra = {"hospital_sizes": sizes,
+             "channel_mean": None if mean is None else mean.tolist(),
+             "channel_std": None if std is None else std.tolist()}
+    save_results(args, extra, history, best, test_f1, test_auc)
 
 
-def save_results(args, sizes, history, best, test_f1, test_auc):
-    run_name = args.run_name or (f"fedavg_{args.mode}_{args.model}_E{args.E}_R{args.rounds}"
-                                 f"_lr{args.lr}_s{args.seed}")
+def default_run_name(args):
+    algo = "fedavg" if args.algo == "fedavg" else f"fedprox_mu{args.mu:g}"
+    return f"{algo}_{args.mode}_{args.model}_E{args.E}_R{args.rounds}_lr{args.lr}_s{args.seed}"
+
+
+def save_results(args, extra, history, best, test_f1, test_auc):
+    run_name = args.run_name or default_run_name(args)
     out = os.path.join("results", run_name)
     os.makedirs(out, exist_ok=True)
 
-    config = {k: v for k, v in vars(args).items()}
-    config.update({"run_name": run_name, "hospital_sizes": sizes, "metrics": METRICS_SOURCE})
+    config = dict(vars(args))
+    config.update(extra)
+    config.update({"run_name": run_name, "metrics": METRICS_SOURCE})
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(config, f, indent=2)
 
@@ -209,7 +150,7 @@ def save_results(args, sizes, history, best, test_f1, test_auc):
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(description="Simulated federated training with FedAvg")
+    p = argparse.ArgumentParser(description="Simulated federated training (FedAvg or FedProx)")
     p.add_argument("--mode", default="iid", choices=["iid", "label_skew", "size_skew"])
     p.add_argument("--model", default="lr", choices=["lr", "nn"])
     p.add_argument("--E", type=int, default=1, help="local epochs per round")
@@ -217,12 +158,19 @@ def parse_args(argv=None):
     p.add_argument("--lr", type=float, default=0.01)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--batch_size", type=int, default=64)
+    p.add_argument("--algo", default="fedavg", choices=["fedavg", "fedprox"])
+    p.add_argument("--mu", type=float, default=0.0, help="FedProx penalty strength (fedprox only)")
     p.add_argument("--normalize", default="channel", choices=["channel", "none"],
-                   help="channel: standardize pixels per colour channel (default); none: raw [0, 1]")
+                   help="channel: standardize pixels per colour channel using the training "
+                        "data's mean/std (default); none: raw [0, 1]")
     p.add_argument("--run_name", default=None, help="folder name under results/ (auto if not given)")
     a = p.parse_args(argv)
     if a.E < 1 or a.rounds < 1:
         p.error("--E and --rounds must be at least 1")
+    if a.mu < 0:
+        p.error("--mu must be >= 0")
+    if a.algo == "fedavg" and a.mu != 0:
+        p.error("--mu only applies to --algo fedprox")
     return a
 
 
