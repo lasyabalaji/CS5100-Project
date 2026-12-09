@@ -18,6 +18,7 @@ import numpy as np
 
 from models.logistic_regression import LogisticRegression
 from data.hospital_data import load_hospital, load_pooled, load_split
+from fed.common import channel_summary, combine_channel_summaries, standardize_
 
 
 
@@ -72,6 +73,9 @@ def run(args):
     X_train, y_train = load_train(args.setting, args.mode, args.hospital)
     X_val, y_val = load_split("val")
     X_test, y_test = load_split("test")
+    mean, std = combine_channel_summaries([channel_summary(X_train)])
+    for X in (X_train, X_val, X_test):
+        standardize_(X, mean, std)
 
     print(f"setting={args.setting} mode={args.mode} hospital={args.hospital} "
           f"epochs={args.epochs} lr={args.lr} batch={args.batch_size} seed={args.seed}")

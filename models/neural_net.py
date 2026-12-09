@@ -9,7 +9,7 @@ Architecture (shapes for a batch of 64 images):
     z3 = a2 @ W3 + b3       (64, 1)
     p  = sigmoid(z3)        (64, 1)   -> flattened to (64,) in predict()
 
-Follows the same interface as fed/temp_model.py, so the FedAvg script can use it:
+Follows the same interface as models/logistic_regression.py, so the FedAvg script can use it:
     model.train(X, y, epochs, lr, batch_size, seed)  -> list of losses, one per epoch
     model.predict(X)                                 -> tumor probabilities, shape (N,)
     model.get_weights()                              -> [W1, b1, W2, b2, W3, b3] (copies)
