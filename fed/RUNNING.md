@@ -114,7 +114,11 @@ Server output in `results/server_<run_name>/`:
 | `config.json` | every setting, hospital sizes, the colour mean/std used |
 | `best_weights.npz` | the best round's global weights |
 
-## 6. Example docker-compose sketch (for reference only, not the final setup)
+## 6. Example docker-compose sketch
+
+The real setup is `Dockerfile` and `docker-compose.yml` in the repo's main folder
+(run with `docker compose up --build --abort-on-container-exit`). The sketch below is the
+original handoff.
 
 ```yaml
 services:
