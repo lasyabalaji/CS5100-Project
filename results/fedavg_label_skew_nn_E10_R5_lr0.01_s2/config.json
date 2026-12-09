@@ -1,0 +1,30 @@
+{
+  "mode": "label_skew",
+  "model": "nn",
+  "E": 10,
+  "rounds": 5,
+  "lr": 0.01,
+  "seed": 2,
+  "batch_size": 64,
+  "algo": "fedavg",
+  "mu": 0.0,
+  "normalize": "channel",
+  "run_name": "fedavg_label_skew_nn_E10_R5_lr0.01_s2",
+  "hospital_sizes": [
+    22499,
+    22499,
+    22499,
+    22496
+  ],
+  "channel_mean": [
+    0.7405456304550171,
+    0.532983660697937,
+    0.7058299779891968
+  ],
+  "channel_std": [
+    0.12368320673704147,
+    0.17676381766796112,
+    0.12443152815103531
+  ],
+  "metrics": "TEMPORARY (fed/common.py)"
+}
