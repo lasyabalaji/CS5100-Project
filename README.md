@@ -88,9 +88,11 @@ python -m experiments.simulate_fedavg --mode iid --model lr --E 1 --rounds 50
 `--E` is how many epochs each hospital trains before sending its weights back.
 `--normalize channel`, the default, standardizes the pixels per colour channel using six
 fixed numbers; without it both models predict "not tumor" for every image. `--model nn`
-uses `models/neural_net.py`. `--model lr` still builds the stand-in in `fed/temp_model.py`
-and trains on raw pixels in step 4, so the two are not comparable yet; both are one small
-change in `make_model()`. Early numbers are in `results/preliminary_results.md`.
+uses `models/neural_net.py`, `--model lr` uses `models/logistic_regression.py`. Each
+hospital weights its own tumor images by `#not tumor / #tumor`, like step 4, and step 4
+standardizes the pixels the same way. Early numbers are in `results/preliminary_results.md`.
+
+AI Disclosure: AI suggested an edit to the prose above
 
 **6. Run the tests**
 ```bash
@@ -113,7 +115,6 @@ models/
   neural_net.py           two hidden layers, ReLU, written out by hand
 fed/
   aggregators.py    FedAvg: averages hospital weights, bigger hospitals count more
-  temp_model.py     TEMPORARY stand-in, delete once make_model() uses models/
 experiments/
   train_lr.py          one model on its own: centralized or a single hospital
   simulate_fedavg.py   the federated loop, simulated on one machine

@@ -74,7 +74,7 @@ def evaluate(model, X, y):
 # Models
 # ---------------------------------------------------------------------------
 def make_model(name, n_features, seed=0):
-    """lr: models/logistic_regression.py (plain log loss, pos_weight=1, no L2).
+    """lr: models/logistic_regression.py (no L2; pos_weight is set per hospital in local_train).
     nn: models/neural_net.py. seed sets its random starting weights."""
     if name == "lr":
         from models.logistic_regression import LogisticRegression
@@ -98,6 +98,8 @@ def local_train(model, X, y, epochs, lr, batch_size, seed, algo="fedavg", mu=0.0
     fedavg:  the model's own train() (models/, unchanged).
     fedprox: fed/fedprox.py, the same loop plus the extra pull toward the global weights.
     """
+    if hasattr(model, "pos_weight"):
+        model.pos_weight = model.balanced_pos_weight(y)
     if algo == "fedavg":
         return model.train(X, y, epochs=epochs, lr=lr, batch_size=batch_size, seed=seed)
     if algo == "fedprox":
