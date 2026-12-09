@@ -1,0 +1,30 @@
+{
+  "mode": "iid",
+  "model": "lr",
+  "E": 1,
+  "rounds": 50,
+  "lr": 0.001,
+  "seed": 2,
+  "batch_size": 64,
+  "algo": "fedavg",
+  "mu": 0.0,
+  "normalize": "channel",
+  "run_name": "fedavg_iid_lr_E1_R50_lr0.001_s2",
+  "hospital_sizes": [
+    22499,
+    22499,
+    22499,
+    22499
+  ],
+  "channel_mean": [
+    0.7405450344085693,
+    0.5329822301864624,
+    0.705828845500946
+  ],
+  "channel_std": [
+    0.12368221580982208,
+    0.17676253616809845,
+    0.12443067133426666
+  ],
+  "metrics": "TEMPORARY (fed/common.py)"
+}

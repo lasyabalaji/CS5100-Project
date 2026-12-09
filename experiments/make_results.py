@@ -345,18 +345,33 @@ def make_learning_curves(budget, E_used, split="label_skew", seed=0):
             ax.plot(x, y, color=FED, lw=2.2, zorder=3)
             ends.append([y[-1], "Federated", FED, x[-1]])
             drew = True
-        # direct labels at the line ends, nudged apart so they don't overlap
-        ends.sort(reverse=True)                      # top label first
-        for j in range(len(ends)):
-            cap = 0.98 if j == 0 else ends[j - 1][0] - 0.06
-            ends[j][0] = min(ends[j][0], cap)
-        for yv, name, color, xv in ends:
-            ax.text(xv * 1.02 + 0.3, yv, name, va="center", fontsize=7,
+        # direct labels at the line ends: spread apart around the real end values
+        # (so each label stays as close to its own line as possible), with a thin
+        # connector from the line end to its label
+        ends.sort()
+        ys = [e[0] for e in ends]
+        gap = 0.05
+        for _ in range(200):
+            moved = False
+            for j in range(1, len(ys)):
+                d = ys[j] - ys[j - 1]
+                if d < gap:
+                    push = (gap - d) / 2
+                    ys[j - 1] -= push
+                    ys[j] += push
+                    moved = True
+            ys = [min(max(y, 0.02), 0.98) for y in ys]
+            if not moved:
+                break
+        x_lab = budget * 1.06
+        for (yv, name, color, xv), yl in zip(ends, ys):
+            ax.plot([xv, x_lab - budget * 0.01], [yv, yl], color=color, lw=0.6, zorder=1)
+            ax.text(x_lab, yl, name, va="center", fontsize=7,
                     color=TEXT if name == "Federated" else TEXT2,
                     fontweight="bold" if name == "Federated" else "normal")
         ax.set_title(f"{MODEL_NAME[model]}, label skew", fontsize=10, color=TEXT, loc="left")
         ax.set_xlabel("Epochs of training per hospital", color=TEXT, fontsize=8)
-        ax.set_xlim(0, budget * 1.18)
+        ax.set_xlim(0, budget * 1.25)
         ax.set_ylim(0, 1.0)
         ax.grid(axis="y", color=GRID, lw=0.8, zorder=0)
         _style(ax)

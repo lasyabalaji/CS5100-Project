@@ -1,0 +1,22 @@
+{
+  "best_epoch": 15,
+  "best_val_f1": 0.5467032967032966,
+  "test_f1": 0.6486286137879912,
+  "test_auc": 0.9159700904897833,
+  "n_weights": 309505,
+  "weight_bytes": 1238020,
+  "mean_train_seconds_per_epoch": 0.4513958692550659,
+  "train_size": 14999,
+  "train_tumor_share": 0.14380958730582039,
+  "config": {
+    "model": "nn",
+    "setting": "hospital",
+    "mode": "size_skew",
+    "hospital": 2,
+    "epochs": 50,
+    "lr": 0.01,
+    "batch_size": 64,
+    "seed": 1,
+    "run_name": null
+  }
+}
