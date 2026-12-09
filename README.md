@@ -94,12 +94,23 @@ standardizes the pixels the same way. Early numbers are in `results/preliminary_
 
 AI Disclosure: AI suggested an edit to the prose above
 
-**6. Run the tests**
+**6. Federated training simulated with Docker** (1 server + 4 hospitals, each in its own Docker container)
+```bash
+docker compose up --build --abort-on-container-exit
+MODE=label_skew MODEL=lr LR=0.001 E=5 ROUNDS=10 docker compose up --abort-on-container-exit
+```
+
+Each hospital container gets only its own data file, and the server gets only `val.npz`
+and `test.npz`. Settings are environment variables (`MODE`, `MODEL`, `E`, `ROUNDS`, `LR`,
+`SEED`, `ALGO`, `MU`); run step 3 for that `MODE` first. Results go to
+`results/server_<run_name>/`. Details are in `fed/RUNNING.md`.
+
+**7. Run the tests**
 ```bash
 python -m pytest
 ```
 
-Every run in steps 4 and 5 writes its metrics and best weights to its own folder under
+Every run in steps 4 to 6 writes its metrics and best weights to its own folder under
 `results/`.
 
 ## Code organization
@@ -119,6 +130,8 @@ experiments/
   train_lr.py          one model on its own: centralized or a single hospital
   simulate_fedavg.py   the federated loop, simulated on one machine
 results/            charts, metrics, and saved weights from every run
+Dockerfile          one image for the server and every hospital
+docker-compose.yml  1 server + 4 hospital containers
 requirements.txt    Python packages
 ```
 
@@ -127,5 +140,5 @@ requirements.txt    Python packages
 - [x] Dataset chosen, loaded, and explored
 - [x] Mock hospitals (iid, label skew, size skew)
 - [x] NumPy models: logistic regression and neural network
-- [ ] Federated server and hospital clients (Docker)
+- [x] Federated server and hospital clients (Docker)
 - [ ] Experiments: federated vs. single hospital vs. centralized

@@ -1,0 +1,5 @@
+# Send only the code to Docker, never data/ (hundreds of MB of patient images).
+*
+!fed/
+!models/
+**/__pycache__

@@ -1,0 +1,50 @@
+# 1 server + 4 hospitals, each in its own container. See fed/RUNNING.md.
+# Each hospital mounts ONLY its own data file; the server mounts only val/test.
+#
+#   python -m data.partition --mode iid --n 4          # once, on the host
+#   docker compose up --build --abort-on-container-exit
+#   MODE=label_skew MODEL=lr LR=0.001 E=5 ROUNDS=10 docker compose up --abort-on-container-exit
+#
+# Results will be saved in ./results/server_<run_name>/.
+# AI Disclosure: This file is AI generated. I did not think it'd be beneficial to manually write dockerfiles for this class
+
+x-hospital: &hospital
+  image: fl-tumor
+  depends_on: [server]
+
+services:
+  server:
+    image: fl-tumor
+    build: .
+    command: >
+      python -m fed.server --host 0.0.0.0 --port 5000 --n_hospitals 4
+      --mode ${MODE:-iid} --model ${MODEL:-nn} --E ${E:-1} --rounds ${ROUNDS:-10}
+      --lr ${LR:-0.01} --seed ${SEED:-0} --algo ${ALGO:-fedavg} --mu ${MU:-0}
+    volumes:
+      - ./data/hospitals/val.npz:/app/data/hospitals/val.npz:ro
+      - ./data/hospitals/test.npz:/app/data/hospitals/test.npz:ro
+      - ./results:/app/results
+
+  hospital0:
+    <<: *hospital
+    command: python -m fed.client --host server --hospital_id 0 --mode ${MODE:-iid}
+    volumes:
+      - ./data/hospitals/${MODE:-iid}/hospital_0.npz:/app/data/hospitals/${MODE:-iid}/hospital_0.npz:ro
+
+  hospital1:
+    <<: *hospital
+    command: python -m fed.client --host server --hospital_id 1 --mode ${MODE:-iid}
+    volumes:
+      - ./data/hospitals/${MODE:-iid}/hospital_1.npz:/app/data/hospitals/${MODE:-iid}/hospital_1.npz:ro
+
+  hospital2:
+    <<: *hospital
+    command: python -m fed.client --host server --hospital_id 2 --mode ${MODE:-iid}
+    volumes:
+      - ./data/hospitals/${MODE:-iid}/hospital_2.npz:/app/data/hospitals/${MODE:-iid}/hospital_2.npz:ro
+
+  hospital3:
+    <<: *hospital
+    command: python -m fed.client --host server --hospital_id 3 --mode ${MODE:-iid}
+    volumes:
+      - ./data/hospitals/${MODE:-iid}/hospital_3.npz:/app/data/hospitals/${MODE:-iid}/hospital_3.npz:ro
