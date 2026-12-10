@@ -1,6 +1,6 @@
 # Running the federated system (server + hospitals)
 
-This is the handoff for building the Docker containers. There is **one server** and
+How to run the networked system, in Docker or as plain processes. There is **one server** and
 **one container per hospital** (4 by default). They talk over plain TCP. The only
 package needed is `numpy` (already in `requirements.txt`). Everything else is the
 Python standard library. Tested with Python 3.13 and numpy 2.5.
@@ -114,26 +114,13 @@ Server output in `results/server_<run_name>/`:
 | `config.json` | every setting, hospital sizes, the colour mean/std used |
 | `best_weights.npz` | the best round's global weights |
 
-## 6. Example docker-compose sketch
+## 6. Docker
 
-The real setup is `Dockerfile` and `docker-compose.yml` in the repo's main folder
-(run with `docker compose up --build --abort-on-container-exit`). The sketch below is the
-original handoff.
+The setup is `Dockerfile` and `docker-compose.yml` in the repo's main folder:
 
-```yaml
-services:
-  server:
-    command: python -m fed.server --host 0.0.0.0 --port 5000 --mode iid --model nn --E 1 --rounds 3 --n_hospitals 4
-    ports: ["5000:5000"]
-    volumes:
-      - ./data/hospitals/val.npz:/app/data/hospitals/val.npz:ro
-      - ./data/hospitals/test.npz:/app/data/hospitals/test.npz:ro
-      - ./results:/app/results
-  hospital0:
-    command: python -m fed.client --host server --port 5000 --hospital_id 0 --mode iid
-    volumes:
-      - ./data/hospitals/iid/hospital_0.npz:/app/data/hospitals/iid/hospital_0.npz:ro
-  # hospital1..hospital3: same, with their own id and their own file only
+```bash
+docker compose up --build --abort-on-container-exit
+MODE=label_skew MODEL=lr LR=0.001 E=5 ROUNDS=10 docker compose up --abort-on-container-exit
 ```
 
 ## 7. Running everything on one laptop without Docker
