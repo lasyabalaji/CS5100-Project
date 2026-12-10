@@ -12,9 +12,9 @@ x-hospital: &hospital
   image: fl-tumor
   depends_on: [server]
   environment:
-    OPENBLAS_NUM_THREADS: ${THREADS:-3}
-    OMP_NUM_THREADS: ${THREADS:-3}
-    MKL_NUM_THREADS: ${THREADS:-3}
+    OPENBLAS_NUM_THREADS: "1"
+    OMP_NUM_THREADS: "1"
+    MKL_NUM_THREADS: "1"
 
 services:
   server:

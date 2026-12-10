@@ -1,22 +1,22 @@
-[21:16:55] run fedavg_iid_nn_E1_R10_lr0.01_s0: algo=fedavg mu=0.0 mode=iid model=nn E=1 rounds=10 lr=0.01 batch=64 seed=0 timeout=600s normalize=channel
-[21:16:56] waiting for 4 hospitals on 0.0.0.0:5000 (up to 600s)
-[21:16:57] hospital 0 connected from 172.23.0.3:43404 (22499 images)
-[21:16:58] hospital 2 connected from 172.23.0.5:33854 (22499 images)
-[21:16:58] hospital 3 connected from 172.23.0.4:48962 (22499 images)
-[21:16:58] hospital 1 connected from 172.23.0.6:47370 (22499 images)
-[21:16:58] hospital sizes: {0: 22499, 1: 22499, 2: 22499, 3: 22499}
-[21:16:58] channel mean [0.7404999732971191, 0.5329999923706055, 0.7057999968528748] std [0.12370000034570694, 0.17679999768733978, 0.12439999729394913] (from hospitals [0, 1, 2, 3]' pixel sums only)
-[21:16:58] model has 309505 weights (1238020 bytes per copy)
-[21:16:59] round   1  local loss 0.3531  val F1 0.2451  val AUC 0.8331  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (1.2s)  <- best so far
-[21:17:01] round   2  local loss 0.2922  val F1 0.2948  val AUC 0.8722  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (1.6s)  <- best so far
-[21:17:02] round   3  local loss 0.2704  val F1 0.3785  val AUC 0.8868  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (1.3s)  <- best so far
-[21:17:03] round   4  local loss 0.2581  val F1 0.4433  val AUC 0.8939  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (1.0s)  <- best so far
-[21:17:04] round   5  local loss 0.2498  val F1 0.4818  val AUC 0.8985  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (1.3s)  <- best so far
-[21:17:05] round   6  local loss 0.2429  val F1 0.4744  val AUC 0.9021  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.8s)
-[21:17:06] round   7  local loss 0.2376  val F1 0.5010  val AUC 0.9044  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.8s)  <- best so far
-[21:17:07] round   8  local loss 0.2322  val F1 0.4964  val AUC 0.9067  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.8s)
-[21:17:07] round   9  local loss 0.2276  val F1 0.5048  val AUC 0.9083  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.7s)  <- best so far
-[21:17:08] round  10  local loss 0.2233  val F1 0.5145  val AUC 0.9095  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.7s)  <- best so far
-[21:17:08] best round 10 (val F1 0.5145)
-[21:17:08] TEST  F1 0.6386  AUC 0.9293
-[21:17:08] saved results to results/server_fedavg_iid_nn_E1_R10_lr0.01_s0/
+[21:19:11] run fedavg_iid_nn_E1_R10_lr0.01_s0: algo=fedavg mu=0.0 mode=iid model=nn E=1 rounds=10 lr=0.01 batch=64 seed=0 timeout=600s normalize=channel
+[21:19:11] waiting for 4 hospitals on 0.0.0.0:5000 (up to 600s)
+[21:19:13] hospital 0 connected from 172.23.0.6:37058 (22499 images)
+[21:19:13] hospital 1 connected from 172.23.0.5:55998 (22499 images)
+[21:19:13] hospital 3 connected from 172.23.0.3:43330 (22499 images)
+[21:19:13] hospital 2 connected from 172.23.0.4:39090 (22499 images)
+[21:19:13] hospital sizes: {0: 22499, 1: 22499, 2: 22499, 3: 22499}
+[21:19:13] channel mean [0.7404999732971191, 0.5329999923706055, 0.7057999968528748] std [0.12370000034570694, 0.17679999768733978, 0.12439999729394913] (from hospitals [0, 1, 2, 3]' pixel sums only)
+[21:19:13] model has 309505 weights (1238020 bytes per copy)
+[21:19:13] round   1  local loss 0.3531  val F1 0.2474  val AUC 0.8330  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.6s)  <- best so far
+[21:19:14] round   2  local loss 0.2923  val F1 0.2955  val AUC 0.8721  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:14] round   3  local loss 0.2704  val F1 0.3726  val AUC 0.8867  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:15] round   4  local loss 0.2581  val F1 0.4389  val AUC 0.8938  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:15] round   5  local loss 0.2497  val F1 0.4822  val AUC 0.8983  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:16] round   6  local loss 0.2430  val F1 0.4746  val AUC 0.9022  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)
+[21:19:16] round   7  local loss 0.2376  val F1 0.4969  val AUC 0.9043  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:17] round   8  local loss 0.2324  val F1 0.5004  val AUC 0.9067  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:17] round   9  local loss 0.2276  val F1 0.5091  val AUC 0.9080  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:18] round  10  local loss 0.2234  val F1 0.5120  val AUC 0.9095  replied [0, 1, 2, 3]  sent 4.96 MB  received 4.96 MB  (0.5s)  <- best so far
+[21:19:18] best round 10 (val F1 0.5120)
+[21:19:18] TEST  F1 0.6426  AUC 0.9296
+[21:19:18] saved results to results/server_fedavg_iid_nn_E1_R10_lr0.01_s0/

@@ -123,11 +123,6 @@ docker compose up --build --abort-on-container-exit
 MODE=label_skew MODEL=lr LR=0.001 E=5 ROUNDS=10 docker compose up --abort-on-container-exit
 ```
 
-Each hospital container limits numpy's math library to `THREADS` threads (default 3), the
-same share `experiments/run_local_federated.py` gives each process. Without the limit every
-container uses all CPU cores at once, and on a 12-core laptop a round of the default run
-took about 37 s instead of about 1 s. Set `THREADS` to your CPU count divided by 4.
-
 ## 7. Running everything on one laptop without Docker
 
 ```bash
