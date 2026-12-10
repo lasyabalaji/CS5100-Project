@@ -120,7 +120,9 @@ MODE=label_skew MODEL=lr LR=0.001 E=5 ROUNDS=10 docker compose up --abort-on-con
 
 Each hospital container gets only its own data file, and the server gets only `val.npz`
 and `test.npz`. Settings are environment variables (`MODE`, `MODEL`, `E`, `ROUNDS`, `LR`,
-`SEED`, `ALGO`, `MU`); run step 3 for that `MODE` first. Results go to
+`SEED`, `ALGO`, `MU`, `THREADS`); run step 3 for that `MODE` first. `THREADS` (default 3)
+is the number of math-library threads per hospital; keep `4 × THREADS` at or below your CPU
+count, or the hospitals fight over cores and each round gets about 30 times slower. Results go to
 `results/server_<run_name>/`. To run the same server and hospitals as separate processes
 without Docker, use `python -m experiments.run_local_federated --mode iid --model nn`.
 Details are in `fed/RUNNING.md`.
