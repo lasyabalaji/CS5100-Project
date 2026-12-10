@@ -137,6 +137,7 @@ Every run in steps 4 to 7 writes its metrics and best weights to its own folder 
 
 - `results/final_results.md`: federated vs. single hospital vs. centralized, for both models
 - `results/fedprox_comparison.md`: FedAvg vs. FedProx on the skewed splits
+- `results/lr_tumor_weight.md`: logistic regression with and without the tumor weight (`python -m experiments.lr_tumor_weight`)
 - `results/data_summary.md`: dataset size, class balance, and pixel statistics
 - `results/old/`: preliminary runs, superseded runs and smoke tests
 
