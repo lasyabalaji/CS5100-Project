@@ -31,8 +31,8 @@ import numpy as np
 
 from fed import protocol as P
 from fed.aggregators import fedavg
-from fed.common import (METRICS_SOURCE, combine_channel_summaries, evaluate, hospital_seed,
-                        load_npz, make_model, metrics_warning, standardize_)
+from fed.common import (combine_channel_summaries, evaluate, hospital_seed,
+                        load_npz, make_model, standardize_)
 
 SUMMARY_FIELDS = ("channel_sum", "channel_sqsum", "channel_count")
 
@@ -227,7 +227,6 @@ class Server:
 
     def _run(self):
         a = self.args
-        self.log(metrics_warning())
         self.log(f"run {self.run_name}: algo={a.algo} mu={a.mu} mode={a.mode} model={a.model} "
                  f"E={a.E} rounds={a.rounds} lr={a.lr} batch={a.batch_size} seed={a.seed} "
                  f"timeout={a.timeout:g}s normalize={a.normalize}")
@@ -322,7 +321,7 @@ class Server:
 
     def save(self, history, best, test_f1, test_auc, sizes):
         config = dict(vars(self.args))
-        config.update({"run_name": self.run_name, "metrics": METRICS_SOURCE,
+        config.update({"run_name": self.run_name,
                        "hospital_sizes": sizes,
                        "channel_mean": None if self.mean is None else self.mean.tolist(),
                        "channel_std": None if self.std is None else self.std.tolist()})
