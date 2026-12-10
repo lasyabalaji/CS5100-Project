@@ -1,0 +1,37 @@
+{
+  "host": "0.0.0.0",
+  "port": 5000,
+  "mode": "iid",
+  "model": "nn",
+  "E": 1,
+  "rounds": 10,
+  "n_hospitals": 4,
+  "seed": 0,
+  "algo": "fedavg",
+  "mu": 0.0,
+  "timeout": 600,
+  "lr": 0.01,
+  "batch_size": 64,
+  "normalize": "channel",
+  "connect_timeout": 600,
+  "min_hospitals": 1,
+  "data_dir": "data/hospitals",
+  "results_dir": "results",
+  "run_name": "fedavg_iid_nn_E1_R10_lr0.01_s0",
+  "hospital_sizes": {
+    "0": 22499,
+    "1": 22499,
+    "2": 22499,
+    "3": 22499
+  },
+  "channel_mean": [
+    0.7405450344085693,
+    0.5329822301864624,
+    0.705828845500946
+  ],
+  "channel_std": [
+    0.12368221580982208,
+    0.17676253616809845,
+    0.12443067133426666
+  ]
+}
