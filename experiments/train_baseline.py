@@ -11,7 +11,7 @@ from federated training is that no weights are shared:
                    its federated runs.
   - evaluate():    the same F1 (threshold 0.5) and AUC
 Pixels are standardized per colour channel using the training data's own mean/std
-(same as experiments/train_lr.py).
+(same as the federated runs).
 
 Every epoch: train one epoch, check validation F1, keep the best epoch.
 At the end: the best epoch's weights are scored once on the test set.
@@ -30,7 +30,7 @@ import numpy as np
 
 from data.hospital_data import load_hospital, load_pooled, load_split
 from fed.common import (channel_summary, combine_channel_summaries, evaluate, local_train,
-                        make_model, metrics_warning, standardize_)
+                        make_model, standardize_)
 
 DEFAULT_LR = {"lr": 0.001, "nn": 0.01}   # from the Phase 1 learning-rate checks
 
@@ -47,7 +47,6 @@ def run_name(args):
 
 
 def run(args):
-    print(metrics_warning())
     X_train, y_train = load_train(args.setting, args.mode, args.hospital)
     X_val, y_val = load_split("val")
     X_test, y_test = load_split("test")

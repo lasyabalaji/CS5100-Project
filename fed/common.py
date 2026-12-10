@@ -12,55 +12,7 @@ import os
 
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Metrics: models/metrics.py if it exists, else temporary copies.
-# ---------------------------------------------------------------------------
-try:
-    from models.metrics import auc, f1  # expected: f1(y_true, y_pred), auc(y_true, scores)
-    METRICS_SOURCE = "models.metrics"
-    USING_TEMPORARY_METRICS = False
-except ImportError:
-    METRICS_SOURCE = "TEMPORARY (fed/common.py)"
-    USING_TEMPORARY_METRICS = True
-
-    # ===== TEMPORARY: delete once models/metrics.py is pushed =====
-    def f1(y_true, y_pred):
-        """TEMPORARY. F1 for the tumor class (1). y_pred are 0/1 labels."""
-        y_true = np.asarray(y_true).astype(int)
-        y_pred = np.asarray(y_pred).astype(int)
-        tp = np.sum((y_pred == 1) & (y_true == 1))
-        fp = np.sum((y_pred == 1) & (y_true == 0))
-        fn = np.sum((y_pred == 0) & (y_true == 1))
-        if tp == 0:
-            return 0.0
-        precision = tp / (tp + fp)
-        recall = tp / (tp + fn)
-        return float(2 * precision * recall / (precision + recall))
-
-    def auc(y_true, scores):
-        """TEMPORARY. ROC AUC = chance a random tumor image scores higher than a
-        random non-tumor image (Mann-Whitney U), with ties counted as half."""
-        y_true = np.asarray(y_true).astype(int)
-        scores = np.asarray(scores, dtype=np.float64)
-        n_pos = int(y_true.sum())
-        n_neg = len(y_true) - n_pos
-        if n_pos == 0 or n_neg == 0:
-            return float("nan")
-        _, inverse, counts = np.unique(scores, return_inverse=True, return_counts=True)
-        ends = np.cumsum(counts)                 # rank of the last item in each tie group
-        avg_rank = ends - (counts - 1) / 2.0     # 1-based average rank per group
-        ranks = avg_rank[inverse]
-        u = ranks[y_true == 1].sum() - n_pos * (n_pos + 1) / 2.0
-        return float(u / (n_pos * n_neg))
-    # ===== end TEMPORARY ====================================================
-
-
-def metrics_warning():
-    """One line to print at the start of every run, so nobody forgets."""
-    if USING_TEMPORARY_METRICS:
-        return ("WARNING: USING TEMPORARY F1/AUC from fed/common.py "
-                "(models/metrics.py not found)")
-    return "metrics: models/metrics.py"
+from models.metrics import auc, f1
 
 
 def evaluate(model, X, y):

@@ -4,7 +4,6 @@ Simulation (`experiments/simulate_fedavg.py`), neural network, E = 5 local epoch
 10 rounds, learning rate 0.01, batch 64, seed 0. Reproduce with
 `python -m experiments.run_fedprox_comparison`.
 Best round = the round with the highest validation F1; test F1/AUC are for that round only.
-(F1/AUC from the TEMPORARY metrics in fed/common.py until models/metrics.py exists.)
 
 | split | algorithm | mu | best round | best val F1 | test F1 | test AUC |
 |---|---|---|---|---|---|---|

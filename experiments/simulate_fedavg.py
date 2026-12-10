@@ -25,9 +25,9 @@ import time
 import numpy as np
 
 from fed.aggregators import fedavg
-from fed.common import (METRICS_SOURCE, channel_summary, combine_channel_summaries, evaluate,
+from fed.common import (channel_summary, combine_channel_summaries, evaluate,
                         hospital_file, hospital_seed, load_npz, local_train, make_model,
-                        metrics_warning, standardize_)
+                        standardize_)
 
 HOSPITAL_DIR = "data/hospitals"
 N_HOSPITALS = 4
@@ -82,7 +82,6 @@ def federated_training(hospitals, X_val, y_val, model_name, E, rounds, lr, batch
 
 
 def run(args):
-    print(metrics_warning())
     hospitals = load_hospitals(args.mode)
     X_val, y_val = load_npz(os.path.join(HOSPITAL_DIR, "val.npz"))
     X_test, y_test = load_npz(os.path.join(HOSPITAL_DIR, "test.npz"))
@@ -132,7 +131,7 @@ def save_results(args, extra, history, best, test_f1, test_auc):
 
     config = dict(vars(args))
     config.update(extra)
-    config.update({"run_name": run_name, "metrics": METRICS_SOURCE})
+    config.update({"run_name": run_name})
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump(config, f, indent=2)
 
