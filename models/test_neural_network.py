@@ -8,8 +8,9 @@ If backprop is correct, the two agree. We compare them with the relative error
     |numerical - backprop| / (|numerical| + |backprop|)
 so the comparison means the same thing whether a gradient is large or small.
 
-Run:  python -m models.test_neural_net
+Run: python -m models.test_neural_network
 (also works with pytest if it is installed: pytest models/)
+AI Disclosure: written with AI assistance
 """
 import numpy as np
 

@@ -15,8 +15,8 @@ Follows the same interface as models/logistic_regression.py, so the FedAvg scrip
     model.get_weights()                              -> [W1, b1, W2, b2, W3, b3] (copies)
     model.set_weights(list_of_arrays)
 
-Status: forward pass, loss, backprop, training, and interface done.
-Next steps: gradient check, Phase 1 learning-rate check, hook into simulate_fedavg.py.
+
+AI Disclosure: written with AI assistance
 """
 import numpy as np
 

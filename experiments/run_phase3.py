@@ -16,6 +16,7 @@ Run:
   python -m experiments.run_phase3 --seeds 0                 # one seed, about 1 hour
   python -m experiments.run_phase3 --seeds 0 1 2             # three seeds
   python -m experiments.run_phase3 --seeds 0 --budget 2      # quick test that it all works
+  AI Disclosure: written with AI assistance
 """
 import argparse
 import os
