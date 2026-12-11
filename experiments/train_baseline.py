@@ -20,6 +20,7 @@ Run:
   python -m experiments.train_baseline --model nn --setting centralized --epochs 50
   python -m experiments.train_baseline --model nn --setting hospital --mode label_skew --hospital 3
   python -m experiments.train_baseline --model lr --setting centralized     (lr defaults to 0.001)
+  AI Disclosure: written with AI assistance
 """
 import argparse
 import json

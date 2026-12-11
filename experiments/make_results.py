@@ -5,12 +5,15 @@ Reads every results/baseline_* and results/fedavg_* folder (made by experiments/
 averages over whatever seeds exist, and writes:
   results/final_results.md                  Phase 2 grid, Phase 3 tables, LR vs NN, success criteria
   results/fig_federated_vs_hospital.png     main chart for the summary
+  results/fig_hospital_gain.png             gain from joining, per hospital
+  results/fig_learning_curves_label_skew.png
 
 Phase 2: for each model and split, the E with the best validation F1 (seed 0) is "E used".
 Phase 3: federated runs with that E, next to centralized and each hospital alone (test F1).
 
 Run:  python -m experiments.make_results            (after run_phase3)
       python -m experiments.make_results --budget 25  (if you ran with a smaller budget)
+      AI Disclosure: written with AI assistance
 """
 import argparse
 import glob
